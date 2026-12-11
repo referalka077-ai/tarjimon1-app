@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aqlli Tarjimon Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-grad: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 50%, #0ea5e9 100%);
+      --accent-soft: #eff6ff;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      --result-bg: #f8fafc;
+    }
+
+    body.dark {
+      --primary: #3b82f6;
+      --primary-grad: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      --accent-soft: #1e293b;
+      --bg: #0b1120;
+      --card: #131c31;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+      --result-bg: #0f172a;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 36px; transition: background 0.25s, color 0.25s; }
+
+    /* Premium Header */
+    header {
+      background: var(--primary-grad);
+      color: #fff;
+      padding: 18px 16px 34px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
+    }
+    .header-top {
+      max-width: 600px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
+    .brand p { margin: 2px 0 0; font-size: 11px; opacity: 0.85; }
+
+    .theme-btn {
+      width: 38px; height: 38px; border-radius: 12px; border: none;
+      background: rgba(255,255,255,0.18); color: #fff; font-size: 17px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+
+    .container { max-width: 600px; margin: -20px auto 0; padding: 0 14px; }
+
+    /* Floating Language Pill */
+    .lang-card {
+      background: var(--card); border-radius: 18px; padding: 8px;
+      box-shadow: var(--shadow); border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 6px; margin-bottom: 14px;
+    }
+    select {
+      flex: 1; padding: 11px 8px; border-radius: 12px; border: none;
+      font-size: 14px; font-weight: 700; background: transparent; color: var(--text);
+      cursor: pointer; text-align: center;
+    }
+    select:focus { outline: none; background: var(--accent-soft); }
+
+    .swap-btn {
+      width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; border: none;
+      background: var(--accent-soft); color: var(--primary); font-size: 18px;
+      font-weight: bold; cursor: pointer; transition: transform 0.25s ease;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .swap-btn.rotated { transform: rotate(180deg); }
+
+    /* Input & Output Cards */
+    .card {
+      background: var(--card); border-radius: 20px; padding: 14px;
+      box-shadow: var(--shadow); margin-bottom: 14px; border: 1px solid var(--border);
+    }
+    .card-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--muted);
+    }
+    .icon-mini {
+      background: none; border: none; color: var(--muted); font-size: 15px;
+      cursor: pointer; padding: 4px 8px; border-radius: 8px;
+    }
+    .icon-mini:active { background: var(--accent-soft); color: var(--primary); }
+
+    textarea {
+      width: 100%; height: 120px; border: none; font-size: 16px;
+      resize: none; line-height: 1.5; background: transparent; color: var(--text);
+      padding: 4px 0;
+    }
+    textarea:focus { outline: none; }
+    textarea::placeholder { color: var(--muted); opacity: 0.7; }
+
+    .card-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 10px; border-top: 1px solid var(--border); margin-top: 6px;
+    }
+    .char-count { font-size: 11px; color: var(--muted); }
+
+    .translate-btn {
+      background: var(--primary-grad); color: #fff; border: none;
+      padding: 11px 22px; border-radius: 13px; font-size: 14px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      transition: transform 0.15s, opacity 0.15s;
+    }
+    .translate-btn:active { transform: scale(0.96); }
+    .translate-btn:disabled { opacity: 0.65; }
+
+    /* Output Card */
+    .output-card { background: var(--result-bg); border: 1px solid var(--border); }
+    .output-text {
+      min-height: 110px; font-size: 16px; line-height: 1.55;
+      color: var(--text); white-space: pre-wrap; padding: 4px 0;
+    }
+    .output-placeholder { color: var(--muted); opacity: 0.65; }
+
+    .action-bar {
+      display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); margin-top: 8px;
+    }
+    .pill-btn {
+      flex: 1; padding: 9px 10px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 12px; font-weight: 600;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: 0.15s;
+    }
+    .pill-btn:active { transform: scale(0.96); background: var(--accent-soft); }
+    .pill-btn.primary-pill {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+
+    /* History Section */
+    .history-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 18px 4px 10px; font-size: 13px; font-weight: 700; color: var(--muted);
+    }
+    .clear-hist { color: #ef4444; font-size: 12px; cursor: pointer; font-weight: 600; }
+
+    .history-item {
+      background: var(--card); border: 1px solid var(--border); border-radius: 15px;
+      padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03); transition: transform 0.15s;
+    }
+    .history-item:active { transform: scale(0.985); }
+    .h-badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      color: var(--primary); background: var(--accent-soft);
+      padding: 3px 8px; border-radius: 6px; margin-bottom: 6px;
+    }
+    .h-src { font-size: 13px; color: var(--muted); margin-bottom: 3px; }
+    .h-dst { font-size: 14px; color: var(--text); font-weight: 600; }
+
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #1e293b; color: #fff; padding: 10px 18px; border-radius: 99px;
+      font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: all 0.25s ease; z-index: 99; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon">🌐</div>
+      <div>
+        <h1>Aqlli Tarjimon</h1>
+        <p>7 til • Tezkor & Ovozli tarjima</p>
+      </div>
+    </div>
+    <button class="theme-btn" id="themeToggle" onclick="toggleTheme()" title="Tungi rejim">🌙</button>
+  </div>
+</header>
+
+<div id="toast">Nusxa olindi!</div>
+
+<div class="container">
+  <!-- Til tanlash paneli -->
+  <div class="lang-card">
+    <select id="fromLang">
+      <option value="uz" selected>🇺🇿 O‘zbekcha</option>
+      <option value="ru">🇷🇺 Ruscha</option>
+      <option value="en">🇬🇧 Inglizcha</option>
+      <option value="kk">🇰🇿 Qozoqcha</option>
+      <option value="zh-CN">🇨🇳 Xitoycha</option>
+      <option value="ko">🇰🇷 Koreyscha</option>
+      <option value="tg">🇹🇯 Tojikcha</option>
+    </select>
+
+    <button class="swap-btn" id="swapBtn" onclick="swapLanguages()" title="Almashtirish">⇄</button>
+
+    <select id="toLang">
+      <option value="uz">🇺🇿 O‘zbekcha</option>
+      <option value="ru">🇷🇺 Ruscha</option>
+      <option value="en" selected>🇬🇧 Inglizcha</option>
+      <option value="kk">🇰🇿 Qozoqcha</option>
+      <option value="zh-CN">🇨🇳 Xitoycha</option>
+      <option value="ko">🇰🇷 Koreyscha</option>
+      <option value="tg">🇹🇯 Tojikcha</option>
+    </select>
+  </div>
+
+  <!-- Matn kiritish -->
+  <div class="card">
+    <div class="card-header">
+      <span>ASL MATN</span>
+      <div>
+        <button class="icon-mini" onclick="pasteText()">📋 Joylashtirish</button>
+        <button class="icon-mini" onclick="clearText()">✕ Tozalash</button>
+      </div>
+    </div>
+    <textarea id="sourceText" placeholder="Tarjima qilish uchun matn yozing..." oninput="updateCount()"></textarea>
+    <div class="card-footer">
+      <span class="char-count" id="charCount">0 / 2000</span>
+      <button class="translate-btn" id="translateBtn" onclick="translateText()">Tarjima qilish →</button>
+    </div>
+  </div>
+
+  <!-- Natija -->
+  <div class="card output-card">
+    <div class="card-header">
+      <span>TARJIMA NATIJASI</span>
+    </div>
+    <div id="resultBox" class="output-text output-placeholder">Tarjima shu yerda ko‘rinadi...</div>
+    <div class="action-bar">
+      <button class="pill-btn" onclick="speakResult()">🔊 Eshitish</button>
+      <button class="pill-btn" onclick="shareResult()">📤 Ulashish</button>
+      <button class="pill-btn primary-pill" onclick="copyResult()">📋 Nusxa olish</button>
+    </div>
+  </div>
+
+  <!-- Tarix -->
+  <div class="history-head">
+    <span>OXIRGI TARJIMALAR</span>
+    <span class="clear-hist" onclick="clearHistory()">Tarixni tozalash</span>
+  </div>
+  <div id="historyList"></div>
+</div>
+
+<script>
+  const langNames = {
+    uz: "🇺🇿 O‘zbek",
+    ru: "🇷🇺 Rus",
+    en: "🇬🇧 Ingliz",
+    kk: "🇰🇿 Qozoq",
+    "zh-CN": "🇨🇳 Xitoy",
+    ko: "🇰🇷 Koreys",
+    tg: "🇹🇯 Tojik"
+  };
+
+  const ttsLocales = {
+    uz: "uz-UZ",
+    ru: "ru-RU",
+    en: "en-US",
+    kk: "kk-KZ",
+    "zh-CN": "zh-CN",
+    ko: "ko-KR",
+    tg: "tg-TJ"
+  };
+
+  let lastTranslation = "";
+
+  /* Tungi rejim */
+  if (localStorage.getItem("tarjima_dark") === "1") {
+    document.body.classList.add("dark");
+    document.getElementById("themeToggle").textContent = "☀️";
+  }
+
+  function toggleTheme() {
+    const isDark = document.body.classList.toggle("dark");
+    localStorage.setItem("tarjima_dark", isDark ? "1" : "0");
+    document.getElementById("themeToggle").textContent = isDark ? "☀️" : "🌙";
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function updateCount() {
+    const len = document.getElementById("sourceText").value.length;
+    document.getElementById("charCount").textContent = `${len} / 2000`;
+  }
+
+  function swapLanguages() {
+    const btn = document.getElementById("swapBtn");
+    btn.classList.toggle("rotated");
+
+    const fromEl = document.getElementById("fromLang");
+    const toEl = document.getElementById("toLang");
+    const temp = fromEl.value;
+    fromEl.value = toEl.value;
+    toEl.value = temp;
+
+    if (lastTranslation) {
+      document.getElementById("sourceText").value = lastTranslation;
+      updateCount();
+      translateText();
+    }
+  }
+
+  async function pasteText() {
+    try {
+      const text = await navigator.clipboard.readText();
+      document.getElementById("sourceText").value = text;
+      updateCount();
+      showToast("Buferdan joylashtirildi");
+    } catch {
+      showToast("Matnni qo‘lda joylashtiring");
+    }
+  }
+
+  function clearText() {
+    document.getElementById("sourceText").value = "";
+    const box = document.getElementById("resultBox");
+    box.textContent = "Tarjima shu yerda ko‘rinadi...";
+    box.classList.add("output-placeholder");
+    lastTranslation = "";
+    updateCount();
+  }
+
+  async function translateText() {
+    const text = document.getElementById("sourceText").value.trim();
+    const from = document.getElementById("fromLang").value;
+    const to = document.getElementById("toLang").value;
+    const resultBox = document.getElementById("resultBox");
+    const btn = document.getElementById("translateBtn");
+
+    if (!text) {
+      showToast("Avval matn kiriting!");
+      return;
+    }
+    if (from === to) {
+      resultBox.textContent = text;
+      resultBox.classList.remove("output-placeholder");
+      lastTranslation = text;
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "Kuting...";
+    resultBox.textContent = "⏳ Tarjima qilinmoqda...";
+    resultBox.classList.remove("output-placeholder");
+
+    try {
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`;
+      const response = await fetch(url);
+      const data = await response.json();
+      const translated = data[0].map(item => item[0]).join("");
+
+      resultBox.textContent = translated;
+      lastTranslation = translated;
+      saveHistory(from, to, text, translated);
+    } catch (err) {
+      resultBox.textContent = "❌ Internet aloqasini tekshiring va qayta urinib ko‘ring.";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Tarjima qilish →";
+    }
+  }
+
+  function copyResult() {
+    if (!lastTranslation) return;
+    navigator.clipboard.writeText(lastTranslation);
+    showToast("✅ Tarjima nusxalandi!");
+  }
+
+  function speakResult() {
+    if (!lastTranslation) return;
+    speechSynthesis.cancel();
+    const to = document.getElementById("toLang").value;
+    const utter = new SpeechSynthesisUtterance(lastTranslation);
+    utter.lang = ttsLocales[to] || "en-US";
+    speechSynthesis.speak(utter);
+  }
+
+  function shareResult() {
+    if (!lastTranslation) return;
+    if (navigator.share) {
+      navigator.share({ text: lastTranslation });
+    } else {
+      copyResult();
+    }
+  }
+
+  function saveHistory(from, to, src, dst) {
+    let list = JSON.parse(localStorage.getItem("tarjima_history") || "[]");
+    list.unshift({ from, to, src, dst });
+    if (list.length > 15) list = list.slice(0, 15);
+    localStorage.setItem("tarjima_history", JSON.stringify(list));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const container = document.getElementById("historyList");
+    const list = JSON.parse(localStorage.getItem("tarjima_history") || "[]");
+    if (list.length === 0) {
+      container.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:13px; padding:12px;">Hozircha tarjimalar tarixi bo‘sh</div>`;
+      return;
+    }
+    container.innerHTML = list.map((item, idx) => `
+      <div class="history-item" onclick="loadHistory(${idx})">
+        <div class="h-badge">${langNames[item.from] || item.from} → ${langNames[item.to] || item.to}</div>
+        <div class="h-src">${item.src.slice(0, 75)}</div>
+        <div class="h-dst">${item.dst.slice(0, 75)}</div>
+      </div>
+    `).join("");
+  }
+
+  function loadHistory(idx) {
+    const list = JSON.parse(localStorage.getItem("tarjima_history") || "[]");
+    const item = list[idx];
+    if (!item) return;
+    document.getElementById("fromLang").value = item.from;
+    document.getElementById("toLang").value = item.to;
+    document.getElementById("sourceText").value = item.src;
+    const box = document.getElementById("resultBox");
+    box.textContent = item.dst;
+    box.classList.remove("output-placeholder");
+    lastTranslation = item.dst;
+    updateCount();
+  }
+
+  function clearHistory() {
+    localStorage.removeItem("tarjima_history");
+    renderHistory();
+    showToast("Tarix tozalandi");
+  }
+
+  renderHistory();
+</script>
+</body>
+</html>
